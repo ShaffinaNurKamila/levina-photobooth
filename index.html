@@ -242,6 +242,24 @@
                     <div class="result-container">
                         <img id="final-strip-img" src="" alt="Hasil Photobooth">
 
+                        <div class="n8n-send-box" style="margin: 16px auto 12px; max-width: 420px; display: flex; flex-direction: column; gap: 10px;">
+    <input
+        type="email"
+        id="recipient-email"
+        placeholder="Masukkan alamat email tujuan"
+        style="padding: 10px 14px; border-radius: 8px; border: 1px solid #CBD5E1; font-family: inherit; font-size: 14px;"
+    >
+    <button
+        type="button"
+        id="btn-send-n8n"
+        class="btn primary-btn"
+        onclick="sendStripToWebhook()"
+    >
+        Kirim ke Email &amp; Telegram
+    </button>
+    <p id="n8n-send-status" style="margin: 0; font-size: 13px; min-height: 18px;"></p>
+</div>
+
                         <div class="btn-group">
                             <button class="btn primary-btn" onclick="downloadCurrentStrip()">Unduh Foto (PNG)</button>
                             <button id="btn-save-gallery" class="btn outline-btn" onclick="saveCurrentToGallery()">Simpan ke Galeri Lokal</button>
