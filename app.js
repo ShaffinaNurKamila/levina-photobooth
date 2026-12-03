@@ -247,6 +247,8 @@ function generateFinalStrip() {
                 saveBtn.innerText = 'Simpan ke Galeri Lokal';
 
                 switchScreen('screen-result');
+                const statusEl = document.getElementById('n8n-send-status');
+if (statusEl) statusEl.innerText = '';
             }
         };
         img.src = src;
@@ -343,4 +345,76 @@ function deleteSavedItem(id) {
     localGallery = localGallery.filter(x => x.id !== id);
     localStorage.setItem('levina_gallery', JSON.stringify(localGallery));
     loadLocalGallery();
+}
+
+const N8N_WEBHOOK_URL = 'http://localhost:5678/webhook/b78764c3-4906-486f-a8b9-75c23585a659';
+
+function dataUrlToBlob(dataUrl) {
+    const parts = dataUrl.split(',');
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+    const binaryStr = atob(parts[1]);
+    const len = binaryStr.length;
+    const bytes = new Uint8Array(len);
+
+    for (let i = 0; i < len; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mime });
+}
+
+async function sendStripToWebhook() {
+    if (!finalStripDataUrl) {
+        alert('Hasil foto belum tersedia.');
+        return;
+    }
+
+    if (!N8N_WEBHOOK_URL || N8N_WEBHOOK_URL.includes('GANTI_DENGAN_')) {
+        alert('URL webhook n8n belum diisi.');
+        return;
+    }
+
+    const emailInput = document.getElementById('recipient-email');
+    const sendBtn = document.getElementById('btn-send-n8n');
+    const statusEl = document.getElementById('n8n-send-status');
+    const email = emailInput ? emailInput.value.trim() : '';
+
+    if (!email) {
+        statusEl.style.color = '#B91C1C';
+        statusEl.innerText = 'Masukkan alamat email terlebih dahulu.';
+        return;
+    }
+
+    sendBtn.disabled = true;
+    sendBtn.innerText = 'Mengirim...';
+    statusEl.style.color = '#28536B';
+    statusEl.innerText = 'Sedang mengirim foto dan data ke alur proses...';
+
+    try {
+        const blob = dataUrlToBlob(finalStripDataUrl);
+        const fileName = `levina-photostrip-${Date.now()}.png`;
+        const formData = new FormData();
+
+        formData.append('data', blob, fileName);
+        formData.append('frame', selectedTemplate.name);
+        formData.append('email', email);
+
+        const response = await fetch(N8N_WEBHOOK_URL, {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        statusEl.style.color = '#15803D';
+        statusEl.innerText = 'Berhasil dikirim. Cek email, Telegram, Sheets, dan Supabase.';
+    } catch (err) {
+        statusEl.style.color = '#B91C1C';
+        statusEl.innerText = 'Gagal mengirim: ' + err.message;
+    } finally {
+        sendBtn.disabled = false;
+        sendBtn.innerText = 'Kirim ke Email & Telegram';
+    }
 }
