@@ -348,7 +348,7 @@ function deleteSavedItem(id) {
 }
 
 const SUPABASE_URL = 'https://bbrhdkodcgvakzodxos.supabase.co';
-const SUPABASE_ANON_KEY = 'GANTI_SUPABASE_ANON_KEY';
+const SUPABASE_ANON_KEY = 'sb_publishable_clgFRQ2uDpRhek5oY6RIIg_4nEEHUig';
 const SUPABASE_BUCKET = 'new photobooth result';
 const N8N_WEBHOOK_URL = 'http://localhost:5678/webhook-test/levina-photobooth';
 
