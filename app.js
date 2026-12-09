@@ -459,3 +459,4 @@ async function sendStripToWebhook() {
         sendBtn.disabled = false;
         sendBtn.innerText = 'Kirim ke Email & Telegram';
     }
+}
