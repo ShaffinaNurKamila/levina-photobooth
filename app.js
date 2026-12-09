@@ -347,7 +347,14 @@ function deleteSavedItem(id) {
     loadLocalGallery();
 }
 
-const N8N_WEBHOOK_URL = 'http://localhost:5678/webhook-test/7d23e93e-85ee-4c83-b8cf-d762955032ce';
+const SUPABASE_URL = 'https://GANTI_PROJECT_REF.supabase.co';
+const SUPABASE_ANON_KEY = 'GANTI_SUPABASE_ANON_KEY';
+const SUPABASE_BUCKET = 'new photobooth result';
+const N8N_WEBHOOK_URL = 'https://GANTI_URL_WEBHOOK_N8N';
+
+const supabaseClient = window.supabase
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
 
 function dataUrlToBlob(dataUrl) {
     const parts = dataUrl.split(',');
@@ -363,13 +370,37 @@ function dataUrlToBlob(dataUrl) {
     return new Blob([bytes], { type: mime });
 }
 
+async function uploadStripToSupabase(blob, fileName) {
+    if (!supabaseClient) {
+        throw new Error('Supabase client belum termuat.');
+    }
+
+    const filePath = `strips/${fileName}`;
+    const { error: uploadError } = await supabaseClient.storage
+        .from(SUPABASE_BUCKET)
+        .upload(filePath, blob, {
+            contentType: 'image/png',
+            upsert: false
+        });
+
+    if (uploadError) {
+        throw new Error('Upload ke Storage gagal: ' + uploadError.message);
+    }
+
+    const { data: publicUrlData } = supabaseClient.storage
+        .from(SUPABASE_BUCKET)
+        .getPublicUrl(filePath);
+
+    return publicUrlData.publicUrl;
+}
+
 async function sendStripToWebhook() {
     if (!finalStripDataUrl) {
         alert('Hasil foto belum tersedia.');
         return;
     }
 
-    if (!N8N_WEBHOOK_URL || N8N_WEBHOOK_URL.includes('GANTI_DENGAN_')) {
+    if (!N8N_WEBHOOK_URL || N8N_WEBHOOK_URL.includes('GANTI_')) {
         alert('URL webhook n8n belum diisi.');
         return;
     }
@@ -380,41 +411,51 @@ async function sendStripToWebhook() {
     const email = emailInput ? emailInput.value.trim() : '';
 
     if (!email) {
-        statusEl.style.color = '#B91C1C';
-        statusEl.innerText = 'Masukkan alamat email terlebih dahulu.';
+        if (statusEl) {
+            statusEl.style.color = '#B91C1C';
+            statusEl.innerText = 'Masukkan alamat email terlebih dahulu.';
+        }
         return;
     }
 
     sendBtn.disabled = true;
     sendBtn.innerText = 'Mengirim...';
-    statusEl.style.color = '#28536B';
-    statusEl.innerText = 'Sedang mengirim foto dan data ke alur proses...';
+    if (statusEl) {
+        statusEl.style.color = '#28536B';
+        statusEl.innerText = 'Mengunggah foto dan mengirim data...';
+    }
 
     try {
         const blob = dataUrlToBlob(finalStripDataUrl);
         const fileName = `levina-photostrip-${Date.now()}.png`;
-        const formData = new FormData();
-
-        formData.append('data', blob, fileName);
-        formData.append('frame', selectedTemplate.name);
-        formData.append('email', email);
+        const imageUrl = await uploadStripToSupabase(blob, fileName);
 
         const response = await fetch(N8N_WEBHOOK_URL, {
             method: 'POST',
-            body: formData
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                email: email,
+                frame: selectedTemplate.name,
+                image_url: imageUrl
+            })
         });
 
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
         }
 
-        statusEl.style.color = '#15803D';
-        statusEl.innerText = 'Berhasil dikirim. Cek email, Telegram, Sheets, dan Supabase.';
+        if (statusEl) {
+            statusEl.style.color = '#15803D';
+            statusEl.innerText = 'Berhasil dikirim. Cek email, Telegram, dan Supabase.';
+        }
     } catch (err) {
-        statusEl.style.color = '#B91C1C';
-        statusEl.innerText = 'Gagal mengirim: ' + err.message;
+        if (statusEl) {
+            statusEl.style.color = '#B91C1C';
+            statusEl.innerText = 'Gagal mengirim: ' + err.message;
+        }
     } finally {
         sendBtn.disabled = false;
         sendBtn.innerText = 'Kirim ke Email & Telegram';
     }
-}
