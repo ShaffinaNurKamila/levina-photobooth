@@ -347,7 +347,7 @@ function deleteSavedItem(id) {
     loadLocalGallery();
 }
 
-const SUPABASE_URL = 'https://GANTI_PROJECT_REF.supabase.co';
+const SUPABASE_URL = 'https://bbrhdkodcgvakzodxos.supabase.co';
 const SUPABASE_ANON_KEY = 'GANTI_SUPABASE_ANON_KEY';
 const SUPABASE_BUCKET = 'new photobooth result';
 const N8N_WEBHOOK_URL = 'http://localhost:5678/webhook-test/levina-photobooth';
