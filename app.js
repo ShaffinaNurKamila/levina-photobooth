@@ -350,7 +350,7 @@ function deleteSavedItem(id) {
 const SUPABASE_URL = 'https://GANTI_PROJECT_REF.supabase.co';
 const SUPABASE_ANON_KEY = 'GANTI_SUPABASE_ANON_KEY';
 const SUPABASE_BUCKET = 'new photobooth result';
-const N8N_WEBHOOK_URL = 'https://GANTI_URL_WEBHOOK_N8N';
+const N8N_WEBHOOK_URL = 'http://localhost:5678/webhook-test/levina-photobooth';
 
 const supabaseClient = window.supabase
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
