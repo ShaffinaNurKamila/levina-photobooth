@@ -443,10 +443,6 @@ async function sendStripToWebhook() {
             })
         });
 
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
         if (statusEl) {
             statusEl.style.color = '#15803D';
             statusEl.innerText = 'Berhasil dikirim. Cek email, Telegram, dan Supabase.';
