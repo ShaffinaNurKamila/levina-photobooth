@@ -347,7 +347,7 @@ function deleteSavedItem(id) {
     loadLocalGallery();
 }
 
-const N8N_WEBHOOK_URL = 'http://localhost:5678/webhook/b78764c3-4906-486f-a8b9-75c23585a659';
+const N8N_WEBHOOK_URL = 'http://localhost:5678/webhook-test/7d23e93e-85ee-4c83-b8cf-d762955032ce';
 
 function dataUrlToBlob(dataUrl) {
     const parts = dataUrl.split(',');
